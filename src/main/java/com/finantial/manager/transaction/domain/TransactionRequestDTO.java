@@ -15,6 +15,7 @@ public record TransactionRequestDTO(
         LocalDateTime createdDate,
         LocalDateTime dueDate,
         Boolean isPaid,
-        BigDecimal paidAmount
+        BigDecimal paidAmount,
+        Boolean isFinished
 ) {
 }

@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -21,6 +22,7 @@ import java.util.UUID;
 @Table(name = "INSTALLMENTS")
 @Getter
 @NoArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Installment {
 
     @Id
@@ -67,7 +69,9 @@ public class Installment {
         this.isPaid = Optional.ofNullable(isPaid).orElse(Boolean.FALSE);
     }
 
-    public List<Installment> generateInstallmentPlan() {
+    // ToDo - Refactor that to a factory method, I build in this way because was faster for me to implement the feature and test the MVP
+    public List<Installment> generateInstallmentPlan(final Boolean isFinished) {
+        var isFinishedTransaction = Optional.ofNullable(isFinished).orElse(Boolean.FALSE);
         var installments = new ArrayList<Installment>();
         var amountPerInstallment = this.amount.divide(BigDecimal.valueOf(this.number), RoundingMode.HALF_UP);
         for (short i = 0; i < this.number; i++) {
@@ -77,8 +81,8 @@ public class Installment {
                     this.referenceDate.plusMonths(i),
                     this.dueDate.plusMonths(i),
                     amountPerInstallment,
-                    this.paidAmount,
-                    this.isPaid
+                    isFinishedTransaction ? amountPerInstallment : this.paidAmount,
+                    isFinishedTransaction ? Boolean.TRUE : this.isPaid
             );
             installments.add(installment);
         }

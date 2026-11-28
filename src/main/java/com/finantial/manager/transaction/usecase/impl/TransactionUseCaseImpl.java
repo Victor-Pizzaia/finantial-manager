@@ -33,26 +33,30 @@ public class TransactionUseCaseImpl implements TransactionUseCase {
                 transactionRequestDTO.amount(),
                 transactionRequestDTO.installments(),
                 transactionRequestDTO.categoryId(),
-                transactionRequestDTO.createdDate()
+                transactionRequestDTO.createdDate(),
+                transactionRequestDTO.isFinished()
         );
 
         var savedTransaction = transactionRepository.save(newTransaction);
 
-        var installmentPlan = new Installment(
-                savedTransaction.getId(),
-                transactionRequestDTO.installments(),
-                transactionRequestDTO.createdDate(),
-                transactionRequestDTO.dueDate(),
-                transactionRequestDTO.amount(),
-                transactionRequestDTO.paidAmount(),
-                transactionRequestDTO.isPaid()
-        ).generateInstallmentPlan();
+        if (transactionRequestDTO.installments() > 1) {
+            var installmentPlan = new Installment(
+                    savedTransaction.getId(),
+                    transactionRequestDTO.installments(),
+                    transactionRequestDTO.createdDate(),
+                    transactionRequestDTO.dueDate(),
+                    transactionRequestDTO.amount(),
+                    transactionRequestDTO.paidAmount(),
+                    transactionRequestDTO.isPaid()
+            ).generateInstallmentPlan(transactionRequestDTO.isFinished());
 
-        installmentRepository.saveAll(installmentPlan);
+            installmentRepository.saveAll(installmentPlan);
+        }
     }
 
     @Override
     @Transactional(readOnly = true)
+    // ToDo - change this to a DTO instead the entity
     public Page<Transaction> findAllTransactions(final Pageable pageable) {
         return transactionRepository.findAll(pageable);
     }

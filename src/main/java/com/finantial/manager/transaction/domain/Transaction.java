@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -21,6 +22,7 @@ import java.util.UUID;
 @Table(name = "TRANSACTIONS")
 @Getter
 @NoArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Transaction {
 
     @Id
@@ -41,10 +43,14 @@ public class Transaction {
     @Setter
     @Column(name = "category_id", nullable = false)
     private UUID categoryId;
+    @Setter
     @Column(name = "created_at")
     private LocalDateTime createdAt;
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+    @Setter
+    @Column(nullable = false)
+    private Boolean isFinished;
 
     @PrePersist
     public void prePersist() {
@@ -57,7 +63,7 @@ public class Transaction {
     }
 
     public Transaction(final String description, final Recurrence recurrence, final BigDecimal amount,
-                       final short installments, final UUID categoryId, final LocalDateTime createdAt) {
+                       final short installments, final UUID categoryId, final LocalDateTime createdAt, final Boolean isFinished) {
         this.id = UUID.randomUUID();
         this.description = description;
         this.recurrence = recurrence;
@@ -65,5 +71,6 @@ public class Transaction {
         this.installments = installments;
         this.categoryId = categoryId;
         this.createdAt = Optional.ofNullable(createdAt).orElse(LocalDateTime.now());
+        this.isFinished = Optional.ofNullable(isFinished).orElse(Boolean.FALSE);
     }
 }
