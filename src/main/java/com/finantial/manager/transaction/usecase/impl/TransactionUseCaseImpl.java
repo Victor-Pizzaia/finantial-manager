@@ -1,5 +1,6 @@
 package com.finantial.manager.transaction.usecase.impl;
 
+import com.finantial.manager.transaction.domain.EntireTransactionDTO;
 import com.finantial.manager.transaction.domain.Installment;
 import com.finantial.manager.transaction.domain.Transaction;
 import com.finantial.manager.transaction.domain.TransactionRequestDTO;
@@ -12,6 +13,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -49,7 +52,24 @@ public class TransactionUseCaseImpl implements TransactionUseCase {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<Transaction> findAllTransactions(final Pageable pageable) {
         return transactionRepository.findAll(pageable);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public EntireTransactionDTO findTransactionById(final UUID transactionId) {
+        var transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new RuntimeException("Transaction not found with id: " + transactionId));
+        var installments = installmentRepository.findByTransactionIdOrderByNumberAsc(transactionId);
+        return EntireTransactionDTO.createNewEntireTransactionDTO(transaction, installments);
+    }
+
+    @Override
+    @Transactional
+    public void deleteTransaction(final UUID transactionId) {
+        installmentRepository.deleteAllByTransactionId(transactionId);
+        transactionRepository.deleteById(transactionId);
     }
 }

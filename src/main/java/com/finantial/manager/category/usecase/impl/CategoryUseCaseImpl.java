@@ -39,6 +39,7 @@ public class CategoryUseCaseImpl implements CategoryUseCase {
     }
 
     @Override
+    @Transactional
     public void updateCategory(final UUID categoryId, final CategoryRequestDTO categoryRequestDTO) {
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow();
