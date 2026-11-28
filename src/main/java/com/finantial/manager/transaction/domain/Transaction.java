@@ -14,6 +14,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 
 @Entity
@@ -47,7 +48,6 @@ public class Transaction {
 
     @PrePersist
     public void prePersist() {
-        this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -56,12 +56,14 @@ public class Transaction {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public Transaction(final String description, final Recurrence recurrence, final BigDecimal amount, final short installments, final UUID categoryId) {
+    public Transaction(final String description, final Recurrence recurrence, final BigDecimal amount,
+                       final short installments, final UUID categoryId, final LocalDateTime createdAt) {
         this.id = UUID.randomUUID();
         this.description = description;
         this.recurrence = recurrence;
         this.amount = amount;
         this.installments = installments;
         this.categoryId = categoryId;
+        this.createdAt = Optional.ofNullable(createdAt).orElse(LocalDateTime.now());
     }
 }

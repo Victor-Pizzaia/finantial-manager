@@ -7,5 +7,5 @@ import org.springframework.data.domain.Pageable;
 
 public interface TransactionUseCase {
     void registerTransaction(final TransactionRequestDTO transactionRequestDTO);
-    Page<Transaction> findAllTransactions(final String startDate, final String endDate, final Pageable pageable);
+    Page<Transaction> findAllTransactions(final Pageable pageable);
 }

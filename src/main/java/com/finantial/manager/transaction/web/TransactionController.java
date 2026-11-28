@@ -1,6 +1,5 @@
 package com.finantial.manager.transaction.web;
 
-import com.finantial.manager.transaction.domain.PageResponse;
 import com.finantial.manager.transaction.domain.Transaction;
 import com.finantial.manager.transaction.domain.TransactionRequestDTO;
 import com.finantial.manager.transaction.usecase.TransactionUseCase;
@@ -16,14 +15,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @Slf4j
 @RestController
 @RequiredArgsConstructor
+@Validated
 @RequestMapping("/transactions")
 public class TransactionController {
 
@@ -38,12 +35,8 @@ public class TransactionController {
     }
 
     @GetMapping
-    public ResponseEntity<PageResponse<Transaction>> getTransactions(@RequestParam(required = false) String startDate,
-                                                                     @RequestParam(required = false) String endDate,
-                                                                     @PageableDefault(size = 50) Pageable pageable) {
-        log.info("[Transaction] request received to list");
-        Page<Transaction> retrievedTransactions = transactionUseCase.findAllTransactions(startDate, endDate, pageable);
-        log.info("[Transaction] success retrieving transactions");
-        return new ResponseEntity<>(PageResponse.from(retrievedTransactions), HttpStatus.OK);
+    public ResponseEntity<Page<Transaction>> getTransactions(@PageableDefault(size = 50) Pageable pageable) {
+        log.info("[Transaction][List] request received to list");
+        return new ResponseEntity<>(transactionUseCase.findAllTransactions(pageable), HttpStatus.OK);
     }
 }

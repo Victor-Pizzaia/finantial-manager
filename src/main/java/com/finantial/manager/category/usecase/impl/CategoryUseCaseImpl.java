@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -35,5 +36,22 @@ public class CategoryUseCaseImpl implements CategoryUseCase {
         return categoryRepository.findAll().stream()
                 .map(CategoryResponseDTO::from)
                 .toList();
+    }
+
+    @Override
+    public void updateCategory(final UUID categoryId, final CategoryRequestDTO categoryRequestDTO) {
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow();
+
+        category.setName(categoryRequestDTO.name());
+        category.setDescription(categoryRequestDTO.description());
+
+        categoryRepository.save(category);
+    }
+
+    @Override
+    @Transactional
+    public void deleteCategory(final UUID categoryId) {
+        categoryRepository.deleteById(categoryId);
     }
 }
