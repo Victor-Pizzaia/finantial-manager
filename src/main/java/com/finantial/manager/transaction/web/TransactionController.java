@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -57,5 +58,13 @@ public class TransactionController {
         transactionUseCase.deleteTransaction(transactionId);
         log.info("[Transaction][Delete] {} was deleted with successfully", transactionId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @PatchMapping("/{transactionId}/pay")
+    public ResponseEntity<Void> payTransaction(@PathVariable final UUID transactionId) {
+        log.info("[Transaction][Pay] request received, {}", transactionId);
+        transactionUseCase.payTransaction(transactionId);
+        log.info("[Transaction][Pay] {} was paid with successfully", transactionId);
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 }

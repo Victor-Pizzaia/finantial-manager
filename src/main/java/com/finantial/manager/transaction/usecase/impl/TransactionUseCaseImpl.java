@@ -4,6 +4,8 @@ import com.finantial.manager.transaction.domain.EntireTransactionDTO;
 import com.finantial.manager.transaction.domain.Installment;
 import com.finantial.manager.transaction.domain.Transaction;
 import com.finantial.manager.transaction.domain.TransactionRequestDTO;
+import com.finantial.manager.transaction.exception.TransactionAlreadyPaidException;
+import com.finantial.manager.transaction.exception.TransactionNotReadyForPaymentException;
 import com.finantial.manager.transaction.infrastructure.InstallmentRepository;
 import com.finantial.manager.transaction.infrastructure.TransactionRepository;
 import com.finantial.manager.transaction.usecase.TransactionUseCase;
@@ -75,5 +77,23 @@ public class TransactionUseCaseImpl implements TransactionUseCase {
     public void deleteTransaction(final UUID transactionId) {
         installmentRepository.deleteAllByTransactionId(transactionId);
         transactionRepository.deleteById(transactionId);
+    }
+
+    @Override
+    @Transactional
+    public void payTransaction(final UUID transactionId) {
+        var hasAtLeastOneInstallment = installmentRepository.existsByTransactionId(transactionId);
+        if (hasAtLeastOneInstallment) {
+            throw new TransactionNotReadyForPaymentException(transactionId);
+        }
+        var transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new RuntimeException("Transaction not found with id: " + transactionId));
+
+        if (transaction.getIsFinished()) {
+            throw new TransactionAlreadyPaidException(transactionId);
+        }
+        transaction.setIsFinished(Boolean.TRUE);
+
+        transactionRepository.save(transaction);
     }
 }

@@ -12,7 +12,8 @@ public record EntireTransactionDTO(
         short installments,
         UUID categoryId,
         List<InstallmentDTO> installmentPlan,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        Boolean isFinished
 ) {
     public static EntireTransactionDTO createNewEntireTransactionDTO(final Transaction transaction, final List<Installment> installments) {
         return new EntireTransactionDTO(
@@ -22,7 +23,8 @@ public record EntireTransactionDTO(
                 transaction.getInstallments(),
                 transaction.getCategoryId(),
                 InstallmentDTO.createNewInstallmentDTOList(installments),
-                transaction.getCreatedAt()
+                transaction.getCreatedAt(),
+                transaction.getIsFinished()
         );
     }
 }

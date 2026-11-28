@@ -13,4 +13,5 @@ public interface TransactionUseCase {
     Page<Transaction> findAllTransactions(final Pageable pageable);
     EntireTransactionDTO findTransactionById(final UUID transactionId);
     void deleteTransaction(final UUID transactionId);
+    void payTransaction(final UUID transactionId);
 }

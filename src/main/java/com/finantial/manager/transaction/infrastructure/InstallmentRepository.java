@@ -8,5 +8,6 @@ import java.util.UUID;
 
 public interface InstallmentRepository extends JpaRepository<Installment, UUID> {
     List<Installment> findByTransactionIdOrderByNumberAsc(final UUID transactionId);
-    void deleteAllByTransactionId(UUID transactionId);
+    void deleteAllByTransactionId(final UUID transactionId);
+    boolean existsByTransactionId(final UUID transactionId);
 }
